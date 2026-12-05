@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetNote — LeetCode Revision Notes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .problem-html p {
+      margin-bottom: 0.75rem;
+      line-height: 1.65;
+    }
+    .problem-html pre {
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      margin: 0.75rem 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .dark .problem-html pre {
+      background-color: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .problem-html code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      background-color: #f1f5f9;
+      padding: 0.125rem 0.35rem;
+      border-radius: 0.25rem;
+    }
+    .dark .problem-html code {
+      background-color: #1e293b;
+      color: #e2e8f0;
+    }
+    .problem-html pre code {
+      background-color: transparent;
+      padding: 0;
+    }
+    .problem-html ul, .problem-html ol {
+      margin: 0.5rem 0 0.75rem 1.25rem;
+      list-style-position: outside;
+    }
+    .problem-html ul { list-style-type: disc; }
+    .problem-html ol { list-style-type: decimal; }
+    .problem-html li { margin-bottom: 0.25rem; }
+    .problem-html strong { font-weight: 600; }
+    .problem-html img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500/20">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-mobile-sidebar" type="button" aria-label="Toggle saved notes"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">LeetNote</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block leading-tight">LeetCode Problem Fetcher &amp; Revision Vault</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Fetch Form -->
+      <form id="fetch-form" class="flex items-center gap-1.5 flex-1 max-w-md mx-1 sm:mx-4">
+        <div class="relative flex-1">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs font-semibold">#</span>
+          <input id="problem-number-input" type="text" inputmode="numeric" autocomplete="off"
+            placeholder="Problem # (e.g. 1, 42, 146)"
+            class="w-full pl-7 pr-3 py-1.5 sm:py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+        </div>
+        <button id="btn-fetch-problem" type="submit"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-medium shadow-sm transition shrink-0 disabled:opacity-60 disabled:cursor-not-allowed">
+          <i id="fetch-icon" data-lucide="search" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Fetch</span>
+        </button>
+      </form>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-revise-mode" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-xs sm:text-sm font-medium transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Revise</span>
+          <span id="due-badge-header" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-600 text-white">0</span>
+        </button>
+        <button id="btn-export-import" type="button" title="Backup & Export"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-theme-toggle" type="button" title="Toggle theme"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative min-h-0">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>
+
+    <!-- Left Sidebar: Saved Notes Library -->
+    <aside id="sidebar"
+      class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14">
+
+      <!-- Sidebar Stats -->
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Notes</span>
+          <div class="flex items-center gap-2">
+            <span id="stat-total" class="text-xs font-semibold text-slate-700 dark:text-slate-300">0 saved</span>
+            <button id="btn-close-sidebar" type="button" class="lg:hidden p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/50 py-1.5 px-1">
+            <div id="stat-easy" class="text-sm font-bold text-emerald-700 dark:text-emerald-400">0</div>
+            <div class="text-[10px] font-medium text-emerald-600/80 dark:text-emerald-400/80">Easy</div>
+          </div>
+          <div class="rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/50 py-1.5 px-1">
+            <div id="stat-medium" class="text-sm font-bold text-amber-700 dark:text-amber-400">0</div>
+            <div class="text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80">Medium</div>
+          </div>
+          <div class="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 py-1.5 px-1">
+            <div id="stat-hard" class="text-sm font-bold text-rose-700 dark:text-rose-400">0</div>
+            <div class="text-[10px] font-medium text-rose-600/80 dark:text-rose-400/80">Hard</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="sidebar-search" type="text" placeholder="Filter by #, title, tag, or note..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+        <div id="filter-pills" class="flex flex-wrap gap-1">
+          <button data-filter="all" type="button" class="filter-pill px-2 py-1 rounded-md text-[11px] font-medium transition">All</button>
+          <button data-filter="due" type="button" class="filter-pill px-2 py-1 rounded-md text-[11px] font-medium transition">Due</button>
+          <button data-filter="Easy" type="button" class="filter-pill px-2 py-1 rounded-md text-[11px] font-medium transition">Easy</button>
+          <button data-filter="Medium" type="button" class="filter-pill px-2 py-1 rounded-md text-[11px] font-medium transition">Medium</button>
+          <button data-filter="Hard" type="button" class="filter-pill px-2 py-1 rounded-md text-[11px] font-medium transition">Hard</button>
+        </div>
+      </div>
+
+      <!-- Notes List -->
+      <div id="notes-list" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+
+      <!-- Manual Entry Button -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800">
+        <button id="btn-manual-new" type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add Problem Manually</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Editor & Details Area -->
+    <main class="flex-1 min-w-0 p-3 sm:p-6 overflow-y-auto">
+
+      <!-- Fetch Status / Error Banner -->
+      <div id="status-banner" class="hidden mb-4 rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <i id="status-banner-icon" data-lucide="info" class="w-4 h-4 mt-0.5 shrink-0"></i>
+          <div id="status-banner-text" class="leading-snug"></div>
+        </div>
+        <button id="btn-dismiss-banner" type="button" class="text-current opacity-70 hover:opacity-100 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Empty Welcome State (shown only when no problem is selected) -->
+      <section id="empty-state" class="hidden max-w-2xl mx-auto py-12 text-center">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <i data-lucide="book-open-check" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Fetch any LeetCode problem to start taking revision notes</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+          Type a problem number in the search bar above to pull its title, difficulty, topic tags, statement, and hints—then save the exact insights, edge cases, and mistakes you want to revise.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="text-xs text-slate-400 mr-1">Try fetching:</span>
+          <button type="button" data-quick-fetch="1" class="quick-fetch-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium hover:border-indigo-400 hover:text-indigo-600 transition">#1 Two Sum</button>
+          <button type="button" data-quick-fetch="42" class="quick-fetch-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium hover:border-indigo-400 hover:text-indigo-600 transition">#42 Trapping Rain Water</button>
+          <button type="button" data-quick-fetch="146" class="quick-fetch-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium hover:border-indigo-400 hover:text-indigo-600 transition">#146 LRU Cache</button>
+          <button type="button" data-quick-fetch="200" class="quick-fetch-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium hover:border-indigo-400 hover:text-indigo-600 transition">#200 Number of Islands</button>
+        </div>
+      </section>
+
+      <!-- Active Problem Workspace -->
+      <section id="workspace" class="hidden max-w-4xl mx-auto space-y-5">
+
+        <!-- Problem Header Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span id="ws-id-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">#1</span>
+                <span id="ws-difficulty-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">Easy</span>
+                <span id="ws-source-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"></span>
+                <span id="ws-unsaved-dot" class="hidden text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Unsaved changes
+                </span>
+              </div>
+
+              <!-- Title (view or editable in manual mode) -->
+              <div id="ws-title-display-wrap" class="flex items-center gap-2 flex-wrap">
+                <h2 id="ws-title" class="text-lg sm:text-xl font-bold tracking-tight"></h2>
+                <a id="ws-leetcode-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                  <span>Open on LeetCode</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+
+              <!-- Editable metadata fields (visible when editing metadata or manual mode) -->
+              <div id="ws-meta-edit" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Number</label>
+                  <input id="edit-meta-id" type="text" class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+                </div>
+                <div class="sm:col-span-6">
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Problem Title</label>
+                  <input id="edit-meta-title" type="text" placeholder="e.g. Two Sum" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Difficulty</label>
+                  <select id="edit-meta-difficulty" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-12">
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Topic Tags (comma-separated)</label>
+                  <input id="edit-meta-tags" type="text" placeholder="Array, Hash Table, Two Pointers" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+                </div>
+              </div>
+
+              <!-- Meta row: acceptance, likes, tags -->
+              <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <span id="ws-ac-rate" class="hidden inline-flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                  <span></span>
+                </span>
+                <span id="ws-likes" class="hidden inline-flex items-center gap-1">
+                  <i data-lucide="thumbs-up" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <span></span>
+                </span>
+                <span id="ws-revision-meta" class="inline-flex items-center gap-1">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  <span></span>
+                </span>
+              </div>
+
+              <div id="ws-tags" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button id="btn-toggle-meta-edit" type="button" title="Edit problem metadata"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-copy-md" type="button" title="Copy note as Markdown"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-delete-note" type="button" title="Delete note"
+                class="hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-save-note" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                <span>Save Note</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confidence & Revision Controls -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Confidence:</span>
+              <button data-confidence="needs_work" type="button" class="conf-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">Needs Work</button>
+              <button data-confidence="reviewing" type="button" class="conf-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">Reviewing</button>
+              <button data-confidence="mastered" type="button" class="conf-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">Mastered</button>
+            </div>
+            <button id="btn-mark-revised" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-medium transition">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>Mark Revised Today</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Tabs -->
+        <div class="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+          <button data-tab="notes" type="button" class="ws-tab px-4 py-2.5 text-sm font-medium border-b-2 transition">
+            Revision Notes
+          </button>
+          <button data-tab="statement" type="button" class="ws-tab px-4 py-2.5 text-sm font-medium border-b-2 transition">
+            Problem Statement
+          </button>
+          <button data-tab="hints" type="button" class="ws-tab px-4 py-2.5 text-sm font-medium border-b-2 transition">
+            Hints <span id="hints-count-badge" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: Revision Notes -->
+        <div id="tab-panel-notes" class="space-y-4">
+
+          <!-- Core Pattern & Key Intuition -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-1">
+                <label for="input-pattern" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Primary Pattern / Technique</label>
+                <input id="input-pattern" type="text" placeholder="e.g. Two Pointers, Monotonic Stack"
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              </div>
+              <div>
+                <label for="input-time" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Time Complexity</label>
+                <input id="input-time" type="text" placeholder="e.g. O(n log n)"
+                  class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              </div>
+              <div>
+                <label for="input-space" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Space Complexity</label>
+                <input id="input-space" type="text" placeholder="e.g. O(n)"
+                  class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-intuition" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Core Intuition ("Aha!" Moment)</label>
+              <textarea id="input-intuition" rows="2" placeholder="Summarize the core idea in 1-2 sentences so future-you remembers the trick instantly..."
+                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition resize-y"></textarea>
+            </div>
+          </div>
+
+          <!-- Specific Points Learned (Main Revision List) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold">Specific Points Learned to Revise</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Capture exact edge cases, invariants, pitfalls, and optimizations you want to remember.</p>
+              </div>
+              <span id="points-count" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">0 points</span>
+            </div>
+
+            <!-- Add Point Form -->
+            <form id="add-point-form" class="flex flex-col sm:flex-row gap-2 mb-4">
+              <select id="point-category"
+                class="sm:w-40 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="insight">Key Insight</option>
+                <option value="edge_case">Edge Case</option>
+                <option value="mistake">Mistake to Avoid</option>
+                <option value="optimization">Optimization</option>
+              </select>
+              <input id="point-text-input" type="text" placeholder="Type a point you learned and press Enter..."
+                class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              <button type="submit"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Point</span>
+              </button>
+            </form>
+
+            <!-- Points List -->
+            <div id="points-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Code Snippet / Key Template -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label for="input-code" class="text-sm font-bold">Key Code Snippet / Pseudocode (Optional)</label>
+              <button id="btn-copy-code" type="button"
+                class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Code</span>
+              </button>
+            </div>
+            <textarea id="input-code" rows="6" spellcheck="false"
+              placeholder="// Paste the tricky loop, recurrence relation, or clean solution template here..."
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-mono leading-relaxed rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 2: Problem Statement -->
+        <div id="tab-panel-statement" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div id="ws-statement-content" class="problem-html text-sm text-slate-700 dark:text-slate-300"></div>
+        </div>
+
+        <!-- TAB 3: Hints -->
+        <div id="tab-panel-hints" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div id="ws-hints-content" class="space-y-3"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Revise Flashcard Modal -->
+  <div id="revise-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+          <h3 class="text-sm font-bold">Active Revision Session</h3>
+          <span id="revise-progress" class="text-xs font-mono text-slate-500 dark:text-slate-400"></span>
+        </div>
+        <button id="btn-close-revise" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="revise-body" class="p-5 sm:p-6 overflow-y-auto flex-1"></div>
+      <div id="revise-footer" class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Export / Import Modal -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Backup &amp; Restore Notes</h3>
+        <button id="btn-close-backup" type="button" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Your notes are saved locally in this browser. Export a JSON backup anytime or import a previous backup to merge notes.
+      </p>
+      <div class="space-y-2.5">
+        <button id="btn-download-json" type="button"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Export All Notes (JSON)</span>
+        </button>
+        <label class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Import Notes (JSON)</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold">Delete this problem note?</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-500 dark:text-slate-400"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-delete" type="button" class="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="btn-confirm-delete" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'leetnote_vault_v1';
+      const THEME_KEY = 'leetnote_theme_v1';
+
+      // Built-in instant fallback catalog for classic problems if network APIs are unreachable
+      const LOCAL_CATALOG = {
+        '1': {
+          id: '1',
+          title: 'Two Sum',
+          titleSlug: 'two-sum',
+          difficulty: 'Easy',
+          acRate: '54.2%',
+          likes: 59000,
+          tags: ['Array', 'Hash Table'],
+          content: '<p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return <em>indices of the two numbers such that they add up to <code>target</code></em>.</p><p>You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the <em>same</em> element twice.</p><p>You can return the answer in any order.</p><pre><strong>Input:</strong> nums = [2,7,11,15], target = 9\n<strong>Output:</strong> [0,1]\n<strong>Explanation:</strong> Because nums[0] + nums[1] == 9, we return [0, 1].</pre>',
+          hints: [
+            'A really brute force way would be to search for all possible pairs of numbers but that would be too slow.',
+            'So, if we fix one of the numbers, say x, we have to scan the entire array to find the next number y which is value - x.',
+            'The second train of thought is, without changing the array, can we use additional space somehow? Like maybe a hash map to speed up the search?'
+          ]
+        },
+        '3': {
+          id: '3',
+          title: 'Longest Substring Without Repeating Characters',
+          titleSlug: 'longest-substring-without-repeating-characters',
+          difficulty: 'Medium',
+          acRate: '35.8%',
+          likes: 40500,
+          tags: ['Hash Table', 'String', 'Sliding Window'],
+          content: '<p>Given a string <code>s</code>, find the length of the <strong>longest substring</strong> without repeating characters.</p><pre><strong>Input:</strong> s = "abcabcbb"\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The answer is "abc", with the length of 3.</pre>',
+          hints: ['Generate all possible substrings & check for each substring if it\'s valid and keep updating maxLen accordingly.', 'Use a sliding window with a map storing each character\'s last seen index.']
+        },
+        '15': {
+          id: '15',
+          title: '3Sum',
+          titleSlug: '3sum',
+          difficulty: 'Medium',
+          acRate: '35.6%',
+          likes: 31500,
+          tags: ['Array', 'Two Pointers', 'Sorting'],
+          content: '<p>Given an integer array nums, return all the triplets <code>[nums[i], nums[j], nums[k]]</code> such that <code>i != j</code>, <code>i != k</code>, and <code>j != k</code>, and <code>nums[i] + nums[j] + nums[k] == 0</code>.</p><p>Notice that the solution set must not contain duplicate triplets.</p>',
+          hints: ['So, we essentially need to find three numbers x, y, and z such that they add up to the given value. If we fix one of the numbers say x, we are left with the two-sum problem at hand!', 'For the two-sum problem, if we sort the array first, we can use two pointers to avoid duplicates cleanly.']
+        },
+        '20': {
+          id: '20',
+          title: 'Valid Parentheses',
+          titleSlug: 'valid-parentheses',
+          difficulty: 'Easy',
+          acRate: '41.3%',
+          likes: 24600,
+          tags: ['String', 'Stack'],
+          content: '<p>Given a string <code>s</code> containing just the characters <code>\'(\'</code>, <code>\')\'</code>, <code>\'{\'</code>, <code>\'}\'</code>, <code>\'[\'</code> and <code>\']\'</code>, determine if the input string is valid.</p><p>Open brackets must be closed by the same type of brackets and in the correct order.</p>',
+          hints: ['Use a stack of characters.', 'When you encounter an opening bracket, push it to the top of the stack. When you encounter a closing bracket, check if the top of the stack was the opening for it.']
+        },
+        '42': {
+          id: '42',
+          title: 'Trapping Rain Water',
+          titleSlug: 'trapping-rain-water',
+          difficulty: 'Hard',
+          acRate: '63.4%',
+          likes: 32800,
+          tags: ['Array', 'Two Pointers', 'Dynamic Programming', 'Stack', 'Monotonic Stack'],
+          content: '<p>Given <code>n</code> non-negative integers representing an elevation map where the width of each bar is <code>1</code>, compute how much water it can trap after raining.</p><pre><strong>Input:</strong> height = [0,1,0,2,1,0,1,3,2,1,2,1]\n<strong>Output:</strong> 6\n<strong>Explanation:</strong> The elevation map is represented by array [0,1,0,2,1,0,1,3,2,1,2,1]. In this case, 6 units of rain water are being trapped.</pre>',
+          hints: ['Water trapped at index i is min(maxLeft[i], maxRight[i]) - height[i].', 'Can you reduce O(n) prefix/suffix arrays to O(1) space using two pointers?']
+        },
+        '53': {
+          id: '53',
+          title: 'Maximum Subarray',
+          titleSlug: 'maximum-subarray',
+          difficulty: 'Medium',
+          acRate: '51.4%',
+          likes: 34600,
+          tags: ['Array', 'Divide and Conquer', 'Dynamic Programming'],
+          content: '<p>Given an integer array <code>nums</code>, find the subarray with the largest sum, and return <em>its sum</em>.</p><pre><strong>Input:</strong> nums = [-2,1,-3,4,-1,2,1,-5,4]\n<strong>Output:</strong> 6\n<strong>Explanation:</strong> The subarray [4,-1,2,1] has the largest sum 6.</pre>',
+          hints: ['Use Kadane\'s algorithm: track the best subarray ending at index i.']
+        },
+        '121': {
+          id: '121',
+          title: 'Best Time to Buy and Sell Stock',
+          titleSlug: 'best-time-to-buy-and-sell-stock',
+          difficulty: 'Easy',
+          acRate: '54.4%',
+          likes: 31800,
+          tags: ['Array', 'Dynamic Programming'],
+          content: '<p>You are given an array <code>prices</code> where <code>prices[i]</code> is the price of a given stock on the <code>i<sup>th</sup></code> day.</p><p>You want to maximize your profit by choosing a <strong>single day</strong> to buy one stock and choosing a <strong>different day in the future</strong> to sell that stock. Return the maximum profit you can achieve.</p>',
+          hints: ['Track the minimum price seen so far as you iterate left to right.']
+        },
+        '146': {
+          id: '146',
+          title: 'LRU Cache',
+          titleSlug: 'lru-cache',
+          difficulty: 'Medium',
+          acRate: '43.6%',
+          likes: 21200,
+          tags: ['Hash Table', 'Linked List', 'Design', 'Doubly-Linked List'],
+          content: '<p>Design a data structure that follows the constraints of a <strong>Least Recently Used (LRU) cache</strong>.</p><p>Implement the <code>LRUCache</code> class with <code>get(key)</code> and <code>put(key, value)</code> each running in <code>O(1)</code> average time complexity.</p>',
+          hints: ['Combine a HashMap (key -> node) with a Doubly Linked List using dummy head and tail sentinels.']
+        },
+        '200': {
+          id: '200',
+          title: 'Number of Islands',
+          titleSlug: 'number-of-islands',
+          difficulty: 'Medium',
+          acRate: '60.8%',
+          likes: 23200,
+          tags: ['Array', 'Depth-First Search', 'Breadth-First Search', 'Union Find', 'Matrix'],
+          content: '<p>Given an <code>m x n</code> 2D binary grid <code>grid</code> which represents a map of <code>\'1\'</code>s (land) and <code>\'0\'</code>s (water), return <em>the number of islands</em>.</p><p>An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.</p>',
+          hints: ['Iterate over each cell; whenever you see "1", increment the island count and flood-fill (DFS/BFS) to mark the entire island visited.']
+        },
+        '206': {
+          id: '206',
+          title: 'Reverse Linked List',
+          titleSlug: 'reverse-linked-list',
+          difficulty: 'Easy',
+          acRate: '78.1%',
+          likes: 22100,
+          tags: ['Linked List', 'Recursion'],
+          content: '<p>Given the <code>head</code> of a singly linked list, reverse the list, and return <em>the reversed list</em>.</p>',
+          hints: ['Maintain three pointers: prev, curr, and nextTemp.']
+        }
+      };
+
+      // Cache for full jsDelivr catalog if fetched
+      let remoteCatalogCache = null;
+
+      // App State
+      const state = {
+        notes: [], // array of saved note objects
+        activeNote: null, // currently open working copy
+        isSaved: false, // whether activeNote exists in state.notes
+        isDirty: false,
+        editingMeta: false,
+        activeTab: 'notes', // 'notes' | 'statement' | 'hints'
+        sidebarFilter: 'all', // 'all' | 'due' | 'Easy' | 'Medium' | 'Hard'
+        sidebarSearch: '',
+        reviseQueue: [],
+        reviseIndex: 0,
+        reviseRevealed: false,
+        isFetching: false,
+      };
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function isDue(note) {
+        if (!note || !note.nextReviewDate) return false;
+        return note.nextReviewDate <= todayISO();
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeProblemHtml(rawHtml) {
+        if (!rawHtml) return '<p class="text-slate-400 italic">No problem statement available. Click "Open on LeetCode" above to view the full description.</p>';
+        const template = document.createElement('template');
+        template.innerHTML = rawHtml;
+        const blockedTags = ['script', 'iframe', 'object', 'embed', 'style', 'link', 'meta', 'form'];
+        blockedTags.forEach((tag) => {
+          template.content.querySelectorAll(tag).forEach((el) => el.remove());
+        });
+        template.content.querySelectorAll('*').forEach((el) => {
+          Array.from(el.attributes).forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith('on') || (name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+              el.removeAttribute(attr.name);
+            }
+          });
+        });
+        return template.innerHTML;
+      }
+
+      function createId() {
+        return 'pt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function showToast(message, type = 'info') {
+        const container = $('toast-container');
+        const toast = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-200 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function showBanner(text, variant = 'info') {
+        const banner = $('status-banner');
+        const textEl = $('status-banner-text');
+        const iconEl = $('status-banner-icon');
+        const variants = {
+          info: 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-200',
+          warn: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200',
+          error: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200',
+        };
+        banner.className = `mb-4 rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start justify-between gap-3 ${variants[variant] || variants.info}`;
+        textEl.textContent = text;
+        iconEl.setAttribute('data-lucide', variant === 'error' ? 'alert-circle' : variant === 'warn' ? 'alert-triangle' : 'info');
+        banner.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function hideBanner() {
+        $('status-banner').classList.add('hidden');
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg, 'success');
+          }).catch(() => {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (e) {
+          showToast('Could not copy to clipboard', 'error');
+        }
+        ta.remove();
+      }
+
+      // Persistence
+      function loadNotesFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted contexts
+        }
+        // Starter sample notes on first visit so the workspace is immediately clear and testable
+        return [
+          {
+            ...LOCAL_CATALOG['1'],
+            source: 'Sample starter',
+            pattern: 'One-Pass Hash Map (Complement Lookup)',
+            timeComplexity: 'O(n)',
+            spaceComplexity: 'O(n)',
+            intuition: 'Store each visited number\'s index in a HashMap; before inserting nums[i], check if (target - nums[i]) already exists.',
+            points: [
+              { id: createId(), category: 'insight', text: 'Checking complement BEFORE inserting current element guarantees we never pair an index with itself.', pinned: true },
+              { id: createId(), category: 'edge_case', text: 'Duplicate values like [3, 3] with target 6 work cleanly because lookup happens before overwrite.', pinned: false },
+              { id: createId(), category: 'mistake', text: 'Do not sort the array if indices are required—sorting destroys original indices unless you store pairs.', pinned: false }
+            ],
+            code: 'Map<Integer, Integer> seen = new HashMap<>();\nfor (int i = 0; i < nums.length; i++) {\n    int need = target - nums[i];\n    if (seen.containsKey(need)) return new int[]{seen.get(need), i};\n    seen.put(nums[i], i);\n}',
+            confidence: 'mastered',
+            revisionCount: 1,
+            lastRevised: todayISO(),
+            nextReviewDate: addDaysISO(7),
+            updatedAt: Date.now(),
+          },
+          {
+            ...LOCAL_CATALOG['42'],
+            source: 'Sample starter',
+            pattern: 'Two Pointers (Tracking leftMax & rightMax)',
+            timeComplexity: 'O(n)',
+            spaceComplexity: 'O(1)',
+            intuition: 'Always advance the side with the smaller boundary because water at that pointer is bounded solely by its own side\'s max.',
+            points: [
+              { id: createId(), category: 'insight', text: 'If leftMax <= rightMax, trapped water at L depends ONLY on leftMax (rightMax is guaranteed >= leftMax).', pinned: true },
+              { id: createId(), category: 'optimization', text: 'Eliminates the O(n) prefixMax and suffixMax arrays for O(1) extra space.', pinned: false },
+              { id: createId(), category: 'edge_case', text: 'Arrays with fewer than 3 bars trap 0 water; handle empty/short arrays safely.', pinned: false }
+            ],
+            code: 'int l = 0, r = h.length - 1, lMax = 0, rMax = 0, ans = 0;\nwhile (l < r) {\n    if (h[l] <= h[r]) {\n        lMax = Math.max(lMax, h[l]);\n        ans += lMax - h[l++];\n    } else {\n        rMax = Math.max(rMax, h[r]);\n        ans += rMax - h[r--];\n    }\n}',
+            confidence: 'reviewing',
+            revisionCount: 0,
+            lastRevised: null,
+            nextReviewDate: todayISO(),
+            updatedAt: Date.now() - 1000,
+          }
+        ];
+      }
+
+      function saveNotesToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+        } catch (e) {
+          // Ignore storage quota / restriction errors
+        }
+      }
+
+      // Theme management
+      function initTheme() {
+        let dark = false;
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark') dark = true;
+          else if (saved === 'light') dark = false;
+          else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) dark = true;
+        } catch (e) {}
+        applyTheme(dark);
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        const icon = $('theme-icon');
+        if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Normalize problem data from different public API response shapes
+      function normalizeProblemData(raw, fallbackId, sourceLabel) {
+        if (!raw || typeof raw !== 'object') return null;
+        const data = raw.question || raw.data || raw;
+        const id = String(data.frontend_id || data.questionFrontendId || data.frontendQuestionId || data.id || data.questionId || fallbackId || '').trim();
+        const title = String(data.title || data.questionTitle || '').trim();
+        if (!title) return null;
+
+        const titleSlug = String(data.titleSlug || data.title_slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+        const rawDiff = String(data.difficulty || 'Medium');
+        const difficulty = ['Easy', 'Medium', 'Hard'].find((d) => d.toLowerCase() === rawDiff.toLowerCase()) || 'Medium';
+
+        let tags = [];
+        const rawTags = data.topicTags || data.tags || [];
+        if (Array.isArray(rawTags)) {
+          tags = rawTags.map((t) => (typeof t === 'string' ? t : (t.name || t.slug || ''))).filter(Boolean);
+        }
+
+        let acRate = '';
+        if (data.acRate != null) {
+          acRate = typeof data.acRate === 'number' ? `${data.acRate.toFixed(1)}%` : String(data.acRate);
+        } else if (data.acceptance_rate != null) {
+          acRate = typeof data.acceptance_rate === 'number' ? `${data.acceptance_rate.toFixed(1)}%` : String(data.acceptance_rate);
+        } else if (data.stats) {
+          try {
+            const parsedStats = typeof data.stats === 'string' ? JSON.parse(data.stats) : data.stats;
+            if (parsedStats && parsedStats.acRate) acRate = String(parsedStats.acRate);
+          } catch (e) {}
+        }
+
+        const likes = typeof data.likes === 'number' ? data.likes : null;
+        const content = data.content || data.description || data.question || '';
+        const hints = Array.isArray(data.hints) ? data.hints.filter(Boolean) : [];
+        const isPaidOnly = Boolean(data.isPaidOnly || data.paid_only);
+
+        return {
+          id,
+          title,
+          titleSlug,
+          difficulty,
+          acRate,
+          likes,
+          tags,
+          content: isPaidOnly && !content
+            ? '<p class="text-amber-600 dark:text-amber-400 font-medium">This is a LeetCode Premium problem, so its full statement is behind LeetCode\'s paywall. You can still write and save all your revision notes below!</p>'
+            : content,
+          hints,
+          source: sourceLabel,
+        };
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function fetchLeetCodeProblem(rawInput) {
+        const cleaned = String(rawInput || '').trim().replace(/^#/, '');
+        if (!cleaned) {
+          showToast('Enter a LeetCode problem number first', 'error');
+          return;
+        }
+
+        // Check if user already saved this problem number
+        const existing = state.notes.find((n) => String(n.id) === cleaned);
+        if (existing) {
+          openNote(existing, true);
+          showToast(`Opened your saved note for #${existing.id} ${existing.title}`, 'info');
+          return;
+        }
+
+        setFetchingUI(true);
+        hideBanner();
+
+        let fetched = null;
+
+        // Tier 1: Primary live public API (leetcode-api-pied.vercel.app)
+        try {
+          const res = await fetchWithTimeout(`https://leetcode-api-pied.vercel.app/problem/${encodeURIComponent(cleaned)}`, 7500);
+          if (res.ok) {
+            const json = await res.json();
+            fetched = normalizeProblemData(json, cleaned, 'Fetched live');
+          }
+        } catch (e) {
+          // Fall through to Tier 2
+        }
+
+        // Tier 2: Daily-updated full catalog on jsDelivr CDN + alfa-leetcode-api for full content
+        if (!fetched) {
+          try {
+            if (!remoteCatalogCache) {
+              const catRes = await fetchWithTimeout('https://cdn.jsdelivr.net/gh/noworneverev/leetcode-api@main/data/leetcode_questions.json', 8500);
+              if (catRes.ok) {
+                remoteCatalogCache = await catRes.json();
+              }
+            }
+            if (Array.isArray(remoteCatalogCache)) {
+              const match = remoteCatalogCache.find((item) => {
+                const fid = String(item.frontend_id || item.questionFrontendId || item.id || '');
+                const slug = String(item.title_slug || item.titleSlug || '');
+                return fid === cleaned || slug.toLowerCase() === cleaned.toLowerCase();
+              });
+              if (match) {
+                fetched = normalizeProblemData(match, cleaned, 'Fetched from catalog');
+                // Try enriching with full statement HTML via alfa-leetcode-api
+                if (fetched && fetched.titleSlug && !fetched.content) {
+                  try {
+                    const detailRes = await fetchWithTimeout(`https://alfa-leetcode-api.onrender.com/select?titleSlug=${encodeURIComponent(fetched.titleSlug)}`, 6000);
+                    if (detailRes.ok) {
+                      const detailJson = await detailRes.json();
+                      const enriched = normalizeProblemData(detailJson, fetched.id, 'Fetched live');
+                      if (enriched) {
+                        fetched = { ...fetched, ...enriched, id: fetched.id };
+                      }
+                    }
+                  } catch (e) {}
+                }
+              }
+            }
+          } catch (e) {
+            // Fall through to Tier 3
+          }
+        }
+
+        // Tier 3: Built-in local fallback catalog
+        if (!fetched && LOCAL_CATALOG[cleaned]) {
+          fetched = { ...LOCAL_CATALOG[cleaned], source: 'Local catalog' };
+        }
+
+        setFetchingUI(false);
+
+        if (fetched) {
+          const draftNote = {
+            ...fetched,
+            pattern: '',
+            timeComplexity: '',
+            spaceComplexity: '',
+            intuition: '',
+            points: [],
+            code: '',
+            confidence: 'reviewing',
+            revisionCount: 0,
+            lastRevised: null,
+            nextReviewDate: addDaysISO(1),
+            updatedAt: Date.now(),
+          };
+          openNote(draftNote, false);
+          state.isDirty = true;
+          renderWorkspace();
+          showToast(`Fetched #${fetched.id}: ${fetched.title}`, 'success');
+          $('point-text-input').focus();
+        } else {
+          // Graceful manual fallback so the user is never blocked
+          const manualDraft = {
+            id: cleaned,
+            title: '',
+            titleSlug: '',
+            difficulty: 'Medium',
+            acRate: '',
+            likes: null,
+            tags: [],
+            content: '',
+            hints: [],
+            source: 'Manual entry',
+            pattern: '',
+            timeComplexity: '',
+            spaceComplexity: '',
+            intuition: '',
+            points: [],
+            code: '',
+            confidence: 'reviewing',
+            revisionCount: 0,
+            lastRevised: null,
+            nextReviewDate: addDaysISO(1),
+            updatedAt: Date.now(),
+          };
+          openNote(manualDraft, false);
+          state.editingMeta = true;
+          state.isDirty = true;
+          renderWorkspace();
+          showBanner(`Couldn't fetch problem #${cleaned} automatically (it may not exist or the public API is temporarily busy). Fill in the title below to save your revision notes right away.`, 'warn');
+          $('edit-meta-title').focus();
+        }
+      }
+
+      function setFetchingUI(loading) {
+        state.isFetching = loading;
+        const btn = $('btn-fetch-problem');
+        const icon = $('fetch-icon');
+        btn.disabled = loading;
+        icon.setAttribute('data-lucide', loading ? 'loader-2' : 'search');
+        icon.classList.toggle('animate-spin', loading);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openNote(noteObj, isSaved) {
+        state.activeNote = JSON.parse(JSON.stringify(noteObj));
+        state.isSaved = isSaved;
+        state.isDirty = false;
+        state.editingMeta = false;
+        state.activeTab = 'notes';
+        hideBanner();
+        closeMobileSidebar();
+        renderAll();
+      }
+
+      function syncFormFieldsToActiveNote() {
+        if (!state.activeNote) return;
+        state.activeNote.pattern = $('input-pattern').value.trim();
+        state.activeNote.timeComplexity = $('input-time').value.trim();
+        state.activeNote.spaceComplexity = $('input-space').value.trim();
+        state.activeNote.intuition = $('input-intuition').value.trim();
+        state.activeNote.code = $('input-code').value;
+
+        if (state.editingMeta) {
+          const newId = $('edit-meta-id').value.trim().replace(/^#/, '') || state.activeNote.id || '0';
+          const newTitle = $('edit-meta-title').value.trim();
+          state.activeNote.id = newId;
+          if (newTitle) {
+            state.activeNote.title = newTitle;
+            if (!state.activeNote.titleSlug) {
+              state.activeNote.titleSlug = newTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            }
+          }
+          state.activeNote.difficulty = $('edit-meta-difficulty').value;
+          state.activeNote.tags = $('edit-meta-tags').value
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean);
+        }
+      }
+
+      function saveActiveNote() {
+        if (!state.activeNote) return;
+        syncFormFieldsToActiveNote();
+
+        if (!state.activeNote.title) {
+          state.editingMeta = true;
+          renderWorkspace();
+          showToast('Please enter a problem title before saving', 'error');
+          $('edit-meta-title').focus();
+          return;
+        }
+
+        state.activeNote.updatedAt = Date.now();
+        const idx = state.notes.findIndex((n) => String(n.id) === String(state.activeNote.id));
+        if (idx >= 0) {
+          state.notes[idx] = JSON.parse(JSON.stringify(state.activeNote));
+        } else {
+          state.notes.unshift(JSON.parse(JSON.stringify(state.activeNote)));
+        }
+        state.isSaved = true;
+        state.isDirty = false;
+        state.editingMeta = false;
+        saveNotesToStorage();
+        renderAll();
+        showToast(`Saved note for #${state.activeNote.id} ${state.activeNote.title}`, 'success');
+      }
+
+      function deleteActiveNote() {
+        if (!state.activeNote) return;
+        const targetId = String(state.activeNote.id);
+        state.notes = state.notes.filter((n) => String(n.id) !== targetId);
+        saveNotesToStorage();
+        if (state.notes.length > 0) {
+          openNote(state.notes[0], true);
+        } else {
+          state.activeNote = null;
+          state.isSaved = false;
+          state.isDirty = false;
+          renderAll();
+        }
+        showToast(`Deleted note #${targetId}`, 'info');
+      }
+
+      function markRevisedToday() {
+        if (!state.activeNote) return;
+        syncFormFieldsToActiveNote();
+        const intervals = [1, 3, 7, 14, 30];
+        const count = (state.activeNote.revisionCount || 0) + 1;
+        const nextDays = intervals[Math.min(count, intervals.length - 1)];
+        state.activeNote.revisionCount = count;
+        state.activeNote.lastRevised = todayISO();
+        state.activeNote.nextReviewDate = addDaysISO(nextDays);
+        saveActiveNote();
+        showToast(`Marked revised! Next review in ${nextDays} day${nextDays > 1 ? 's' : ''}.`, 'success');
+      }
+
+      // Render helpers
+      function difficultyBadgeClasses(diff) {
+        if (diff === 'Easy') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300';
+        if (diff === 'Hard') return 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300';
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300';
+      }
+
+      function categoryMeta(cat) {
+        const map = {
+          insight: { label: 'Key Insight', cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300' },
+          edge_case: { label: 'Edge Case', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300' },
+          mistake: { label: 'Mistake to Avoid', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300' },
+          optimization: { label: 'Optimization', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' },
+        };
+        return map[cat] || map.insight;
+      }
+
+      function renderSidebar() {
+        const total = state.notes.length;
+        const easy = state.notes.filter((n) => n.difficulty === 'Easy').length;
+        const med = state.notes.filter((n) => n.difficulty === 'Medium').length;
+        const hard = state.notes.filter((n) => n.difficulty === 'Hard').length;
+        const dueCount = state.notes.filter(isDue).length;
+
+        $('stat-total').textContent = `${total} saved`;
+        $('stat-easy').textContent = String(easy);
+        $('stat-medium').textContent = String(med);
+        $('stat-hard').textContent = String(hard);
+
+        const dueHeader = $('due-badge-header');
+        if (dueCount > 0) {
+          dueHeader.textContent = String(dueCount);
+          dueHeader.classList.remove('hidden');
+        } else {
+          dueHeader.classList.add('hidden');
+        }
+
+        // Filter pills styling
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          const active = btn.dataset.filter === state.sidebarFilter;
+          btn.className = active
+            ? 'filter-pill px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition'
+            : 'filter-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        });
+
+        const q = state.sidebarSearch.trim().toLowerCase();
+        const filtered = state.notes.filter((n) => {
+          if (state.sidebarFilter === 'due' && !isDue(n)) return false;
+          if (['Easy', 'Medium', 'Hard'].includes(state.sidebarFilter) && n.difficulty !== state.sidebarFilter) return false;
+          if (!q) return true;
+          const haystack = [
+            String(n.id),
+            n.title,
+            n.pattern || '',
+            n.intuition || '',
+            ...(n.tags || []),
+            ...(n.points || []).map((p) => p.text),
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const listEl = $('notes-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">No matching notes found.</div>`;
+          return;
+        }
+
+        const confDot = {
+          needs_work: 'bg-rose-500',
+          reviewing: 'bg-amber-500',
+          mastered: 'bg-emerald-500',
+        };
+
+        listEl.innerHTML = filtered.map((n) => {
+          const isActive = state.activeNote && String(state.activeNote.id) === String(n.id) && state.isSaved;
+          const due = isDue(n);
+          const ptsLen = (n.points || []).length;
+          return `
+            <button type="button" data-note-id="${escapeHtml(n.id)}"
+              class="note-item w-full text-left p-2.5 rounded-xl border transition ${
+                isActive
+                  ? 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-700'
+                  : 'bg-white dark:bg-slate-900 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:border-slate-200 dark:hover:border-slate-700'
+              }">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${confDot[n.confidence] || confDot.reviewing}"></span>
+                  <span class="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">#${escapeHtml(n.id)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${difficultyBadgeClasses(n.difficulty)}">${escapeHtml(n.difficulty)}</span>
+                </div>
+                ${due ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300">Due</span>' : ''}
+              </div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(n.title)}</div>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                <span class="truncate max-w-[160px]">${escapeHtml(n.pattern || (n.tags && n.tags[0]) || 'No pattern yet')}</span>
+                <span class="shrink-0 font-mono">${ptsLen} pt${ptsLen === 1 ? '' : 's'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderWorkspace() {
+        const note = state.activeNote;
+        if (!note) {
+          $('empty-state').classList.remove('hidden');
+          $('workspace').classList.add('hidden');
+          return;
+        }
+
+        $('empty-state').classList.add('hidden');
+        $('workspace').classList.remove('hidden');
+
+        $('ws-id-badge').textContent = `#${note.id}`;
+        const diffEl = $('ws-difficulty-badge');
+        diffEl.textContent = note.difficulty;
+        diffEl.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${difficultyBadgeClasses(note.difficulty)}`;
+
+        $('ws-source-badge').textContent = note.source || 'Saved note';
+        $('ws-unsaved-dot').classList.toggle('hidden', !state.isDirty);
+
+        $('ws-title').textContent = note.title || 'Untitled Problem';
+        const lcLink = $('ws-leetcode-link');
+        if (note.titleSlug) {
+          lcLink.href = `https://leetcode.com/problems/${encodeURIComponent(note.titleSlug)}/`;
+          lcLink.classList.remove('hidden');
+        } else {
+          lcLink.classList.add('hidden');
+        }
+
+        // Metadata edit panel
+        const metaEditEl = $('ws-meta-edit');
+        metaEditEl.classList.toggle('hidden', !state.editingMeta);
+        if (state.editingMeta) {
+          $('edit-meta-id').value = note.id || '';
+          $('edit-meta-title').value = note.title || '';
+          $('edit-meta-difficulty').value = note.difficulty || 'Medium';
+          $('edit-meta-tags').value = (note.tags || []).join(', ');
+        }
+
+        // Stats row
+        const acEl = $('ws-ac-rate');
+        if (note.acRate) {
+          acEl.querySelector('span').textContent = `Acceptance ${note.acRate}`;
+          acEl.classList.remove('hidden');
+        } else {
+          acEl.classList.add('hidden');
+        }
+
+        const likesEl = $('ws-likes');
+        if (typeof note.likes === 'number') {
+          likesEl.querySelector('span').textContent = `${note.likes.toLocaleString()} likes`;
+          likesEl.classList.remove('hidden');
+        } else {
+          likesEl.classList.add('hidden');
+        }
+
+        const revText = note.nextReviewDate
+          ? `Revised ${note.revisionCount || 0}× · Next review: ${note.nextReviewDate}`
+          : `Revised ${note.revisionCount || 0}×`;
+        $('ws-revision-meta').querySelector('span').textContent = revText;
+
+        // Tags
+        const tagsEl = $('ws-tags');
+        tagsEl.innerHTML = (note.tags || []).map((t) =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(t)}</span>`
+        ).join('');
+
+        $('btn-delete-note').classList.toggle('hidden', !state.isSaved);
+
+        // Confidence buttons
+        document.querySelectorAll('.conf-btn').forEach((btn) => {
+          const val = btn.dataset.confidence;
+          const selected = note.confidence === val;
+          const activeStyles = {
+            needs_work: 'bg-rose-600 text-white border-rose-600',
+            reviewing: 'bg-amber-500 text-white border-amber-500',
+            mastered: 'bg-emerald-600 text-white border-emerald-600',
+          };
+          btn.className = `conf-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+            selected
+              ? activeStyles[val]
+              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+        });
+
+        // Tabs
+        document.querySelectorAll('.ws-tab').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = active
+            ? 'ws-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 transition'
+            : 'ws-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition';
+        });
+
+        $('tab-panel-notes').classList.toggle('hidden', state.activeTab !== 'notes');
+        $('tab-panel-statement').classList.toggle('hidden', state.activeTab !== 'statement');
+        $('tab-panel-hints').classList.toggle('hidden', state.activeTab !== 'hints');
+
+        // Form inputs
+        $('input-pattern').value = note.pattern || '';
+        $('input-time').value = note.timeComplexity || '';
+        $('input-space').value = note.spaceComplexity || '';
+        $('input-intuition').value = note.intuition || '';
+        $('input-code').value = note.code || '';
+
+        // Points list
+        renderPointsList();
+
+        // Statement & Hints
+        $('ws-statement-content').innerHTML = sanitizeProblemHtml(note.content);
+        const hints = note.hints || [];
+        $('hints-count-badge').textContent = String(hints.length);
+        if (hints.length === 0) {
+          $('ws-hints-content').innerHTML = '<p class="text-sm text-slate-400 italic">No official hints available for this problem.</p>';
+        } else {
+          $('ws-hints-content').innerHTML = hints.map((h, i) => `
+            <details class="group rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3.5">
+              <summary class="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200 select-none flex items-center justify-between">
+                <span>Hint ${i + 1}</span>
+                <span class="text-[11px] text-indigo-600 dark:text-indigo-400 group-open:hidden">Click to reveal</span>
+                <span class="text-[11px] text-slate-400 hidden group-open:inline">Hide</span>
+              </summary>
+              <div class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed problem-html">${sanitizeProblemHtml(h)}</div>
+            </details>
+          `).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderPointsList() {
+        const points = (state.activeNote && state.activeNote.points) || [];
+        $('points-count').textContent = `${points.length} point${points.length === 1 ? '' : 's'}`;
+        const listEl = $('points-list');
+
+        if (points.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 py-6 px-4 text-center text-xs text-slate-400">
+              No revision points added yet. Add the exact insight, edge case, or mistake you learned above!
+            </div>
+          `;
+          return;
+        }
+
+        // Show pinned points first while preserving relative order
+        const sorted = [...points].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+        listEl.innerHTML = sorted.map((pt) => {
+          const meta = categoryMeta(pt.category);
+          return `
+            <div data-point-id="${escapeHtml(pt.id)}"
+              class="group flex items-start gap-2.5 p-3 rounded-xl border transition ${
+                pt.pinned
+                  ? 'bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/70'
+                  : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-700/70'
+              }">
+              <button type="button" data-action="pin" title="${pt.pinned ? 'Unpin point' : 'Pin key point'}"
+                class="mt-0.5 p-1 rounded-md transition ${pt.pinned ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-500'}">
+                <i data-lucide="star" class="w-3.5 h-3.5 ${pt.pinned ? 'fill-current' : ''}"></i>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.cls}">${escapeHtml(meta.label)}</span>
+                </div>
+                <p class="point-text text-sm text-slate-800 dark:text-slate-100 leading-snug break-words">${escapeHtml(pt.text)}</p>
+              </div>
+              <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+                <button type="button" data-action="edit" title="Edit point"
+                  class="p-1 rounded-md text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-slate-800">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete" title="Remove point"
+                  class="p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-white dark:hover:bg-slate-800">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderWorkspace();
+      }
+
+      // Active Revision Flashcard Mode
+      function openReviseModal() {
+        if (state.notes.length === 0) {
+          showToast('Save at least one problem note before starting revision', 'info');
+          return;
+        }
+        const due = state.notes.filter(isDue);
+        state.reviseQueue = due.length > 0 ? [...due] : [...state.notes];
+        state.reviseIndex = 0;
+        state.reviseRevealed = false;
+        $('revise-modal').classList.remove('hidden');
+        renderReviseCard();
+      }
+
+      function renderReviseCard() {
+        const queue = state.reviseQueue;
+        const body = $('revise-body');
+        const footer = $('revise-footer');
+
+        if (state.reviseIndex >= queue.length) {
+          $('revise-progress').textContent = 'Completed';
+          body.innerHTML = `
+            <div class="py-10 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              </div>
+              <h4 class="text-lg font-bold">Revision Session Complete!</h4>
+              <p class="text-sm text-slate-500 dark:text-slate-400">You reviewed ${queue.length} problem${queue.length === 1 ? '' : 's'}. Your next review dates have been updated.</p>
+            </div>
+          `;
+          footer.innerHTML = `
+            <span></span>
+            <button id="btn-finish-revise" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">Done</button>
+          `;
+          $('btn-finish-revise').addEventListener('click', () => $('revise-modal').classList.add('hidden'));
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const item = queue[state.reviseIndex];
+        $('revise-progress').textContent = `${state.reviseIndex + 1} / ${queue.length}`;
+
+        const tagsHtml = (item.tags || []).map((t) =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(t)}</span>`
+        ).join('');
+
+        let answerHtml = '';
+        if (state.reviseRevealed) {
+          const ptsHtml = (item.points || []).length > 0
+            ? `<ul class="space-y-2 mt-2">${item.points.map((p) => {
+                const m = categoryMeta(p.category);
+                return `<li class="text-sm flex items-start gap-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 mt-0.5 ${m.cls}">${escapeHtml(m.label)}</span><span>${escapeHtml(p.text)}</span></li>`;
+              }).join('')}</ul>`
+            : '<p class="text-xs text-slate-400 italic mt-1">No specific points saved for this problem yet.</p>';
+
+          answerHtml = `
+            <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <div class="text-slate-400 mb-0.5">Pattern</div>
+                  <div class="font-semibold">${escapeHtml(item.pattern || '—')}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <div class="text-slate-400 mb-0.5">Time</div>
+                  <div class="font-mono font-semibold">${escapeHtml(item.timeComplexity || '—')}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <div class="text-slate-400 mb-0.5">Space</div>
+                  <div class="font-mono font-semibold">${escapeHtml(item.spaceComplexity || '—')}</div>
+                </div>
+              </div>
+              ${item.intuition ? `<div><div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Core Intuition</div><p class="text-sm leading-relaxed">${escapeHtml(item.intuition)}</p></div>` : ''}
+              <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Points You Learned</div>
+                ${ptsHtml}
+              </div>
+            </div>
+          `;
+        } else {
+          answerHtml = `
+            <div class="mt-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center">
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Try recalling the core pattern, time/space complexity, and key edge cases before revealing.</p>
+              <button id="btn-reveal-answer" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">Reveal Revision Notes</button>
+            </div>
+          `;
+        }
+
+        body.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">#${escapeHtml(item.id)}</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${difficultyBadgeClasses(item.difficulty)}">${escapeHtml(item.difficulty)}</span>
+            </div>
+            <h4 class="text-xl font-bold mb-2">${escapeHtml(item.title)}</h4>
+            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+            ${answerHtml}
+          </div>
+        `;
+
+        if (state.reviseRevealed) {
+          footer.innerHTML = `
+            <span class="text-xs text-slate-500">How well did you recall it?</span>
+            <div class="flex items-center gap-2">
+              <button data-rate="again" type="button" class="rate-btn px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-semibold transition">Again (+1d)</button>
+              <button data-rate="good" type="button" class="rate-btn px-3 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 hover:bg-amber-200 text-xs font-semibold transition">Good (+4d)</button>
+              <button data-rate="easy" type="button" class="rate-btn px-3 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-200 text-xs font-semibold transition">Easy (+10d)</button>
+            </div>
+          `;
+          footer.querySelectorAll('.rate-btn').forEach((btn) => {
+            btn.addEventListener('click', () => handleReviseRating(item.id, btn.dataset.rate));
+          });
+        } else {
+          footer.innerHTML = `
+            <span class="text-xs text-slate-400">Think through the approach first</span>
+            <button id="btn-skip-card" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Skip</button>
+          `;
+          const revealBtn = $('btn-reveal-answer');
+          if (revealBtn) {
+            revealBtn.addEventListener('click', () => {
+              state.reviseRevealed = true;
+              renderReviseCard();
+            });
+          }
+          $('btn-skip-card').addEventListener('click', () => {
+            state.reviseIndex += 1;
+            state.reviseRevealed = false;
+            renderReviseCard();
+          });
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function handleReviseRating(noteId, rating) {
+        const daysMap = { again: 1, good: 4, easy: 10 };
+        const confMap = { again: 'needs_work', good: 'reviewing', easy: 'mastered' };
+        const idx = state.notes.findIndex((n) => String(n.id) === String(noteId));
+        if (idx >= 0) {
+          state.notes[idx].revisionCount = (state.notes[idx].revisionCount || 0) + 1;
+          state.notes[idx].lastRevised = todayISO();
+          state.notes[idx].nextReviewDate = addDaysISO(daysMap[rating] || 3);
+          state.notes[idx].confidence = confMap[rating] || state.notes[idx].confidence;
+          if (state.activeNote && String(state.activeNote.id) === String(noteId)) {
+            state.activeNote = JSON.parse(JSON.stringify(state.notes[idx]));
+          }
+          saveNotesToStorage();
+          renderAll();
+        }
+        state.reviseIndex += 1;
+        state.reviseRevealed = false;
+        renderReviseCard();
+      }
+
+      // Mobile sidebar helpers
+      function openMobileSidebar() {
+        $('sidebar').classList.remove('-translate-x-full');
+        $('sidebar-backdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        $('sidebar').classList.add('-translate-x-full');
+        $('sidebar-backdrop').classList.add('hidden');
+      }
+
+      // Build Markdown summary of active note
+      function buildMarkdownForNote(note) {
+        const lines = [
+          `# #${note.id}. ${note.title} (${note.difficulty})`,
+          note.titleSlug ? `Link: https://leetcode.com/problems/${note.titleSlug}/` : '',
+          note.tags && note.tags.length ? `Tags: ${note.tags.join(', ')}` : '',
+          note.pattern ? `Pattern: ${note.pattern}` : '',
+          (note.timeComplexity || note.spaceComplexity) ? `Complexity: Time ${note.timeComplexity || '-'} | Space ${note.spaceComplexity || '-'}` : '',
+          '',
+          note.intuition ? `## Core Intuition\n${note.intuition}\n` : '',
+          '## Points Learned to Revise',
+          ...(note.points || []).map((p) => `- [${categoryMeta(p.category).label}] ${p.text}`),
+        ];
+        if (note.code && note.code.trim()) {
+          lines.push('', '## Key Snippet', '```', note.code.trim(), '```');
+        }
+        return lines.filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== '')).join('\n');
+      }
+
+      // Event Listeners
+      function bindEvents() {
+        // Fetch form
+        $('fetch-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          fetchLeetCodeProblem($('problem-number-input').value);
+        });
+
+        // Quick-fetch chips
+        document.querySelectorAll('.quick-fetch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $('problem-number-input').value = btn.dataset.quickFetch;
+            fetchLeetCodeProblem(btn.dataset.quickFetch);
+          });
+        });
+
+        // Mobile sidebar
+        $('btn-mobile-sidebar').addEventListener('click', openMobileSidebar);
+        $('btn-close-sidebar').addEventListener('click', closeMobileSidebar);
+        $('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+        // Theme toggle
+        $('btn-theme-toggle').addEventListener('click', () => {
+          applyTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        // Dismiss status banner
+        $('btn-dismiss-banner').addEventListener('click', hideBanner);
+
+        // Sidebar search & filter
+        $('sidebar-search').addEventListener('input', (e) => {
+          state.sidebarSearch = e.target.value;
+          renderSidebar();
+        });
+
+        $('filter-pills').addEventListener('click', (e) => {
+          const btn = e.target.closest('.filter-pill');
+          if (!btn) return;
+          state.sidebarFilter = btn.dataset.filter;
+          renderSidebar();
+        });
+
+        // Click saved note in sidebar
+        $('notes-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('.note-item');
+          if (!btn) return;
+          const found = state.notes.find((n) => String(n.id) === String(btn.dataset.noteId));
+          if (found) openNote(found, true);
+        });
+
+        // Manual new problem
+        $('btn-manual-new').addEventListener('click', () => {
+          const draft = {
+            id: '',
+            title: '',
+            titleSlug: '',
+            difficulty: 'Medium',
+            acRate: '',
+            likes: null,
+            tags: [],
+            content: '',
+            hints: [],
+            source: 'Manual entry',
+            pattern: '',
+            timeComplexity: '',
+            spaceComplexity: '',
+            intuition: '',
+            points: [],
+            code: '',
+            confidence: 'reviewing',
+            revisionCount: 0,
+            lastRevised: null,
+            nextReviewDate: addDaysISO(1),
+            updatedAt: Date.now(),
+          };
+          openNote(draft, false);
+          state.editingMeta = true;
+          state.isDirty = true;
+          renderWorkspace();
+          $('edit-meta-id').focus();
+        });
+
+        // Toggle metadata editor
+        $('btn-toggle-meta-edit').addEventListener('click', () => {
+          if (!state.activeNote) return;
+          if (state.editingMeta) {
+            syncFormFieldsToActiveNote();
+            state.editingMeta = false;
+            state.isDirty = true;
+          } else {
+            state.editingMeta = true;
+          }
+          renderWorkspace();
+        });
+
+        // Save note
+        $('btn-save-note').addEventListener('click', saveActiveNote);
+
+        // Mark revised today
+        $('btn-mark-revised').addEventListener('click', markRevisedToday);
+
+        // Copy note as Markdown
+        $('btn-copy-md').addEventListener('click', () => {
+          if (!state.activeNote) return;
+          syncFormFieldsToActiveNote();
+          copyToClipboard(buildMarkdownForNote(state.activeNote), 'Copied note as Markdown');
+        });
+
+        // Copy code snippet
+        $('btn-copy-code').addEventListener('click', () => {
+          const code = $('input-code').value;
+          if (!code.trim()) {
+            showToast('No code snippet to copy', 'info');
+            return;
+          }
+          copyToClipboard(code, 'Copied code snippet');
+        });
+
+        // Delete note modal
+        $('btn-delete-note').addEventListener('click', () => {
+          if (!state.activeNote) return;
+          $('confirm-modal-text').textContent = `This will permanently remove your revision notes for #${state.activeNote.id} ${state.activeNote.title}.`;
+          $('confirm-modal').classList.remove('hidden');
+        });
+        $('btn-cancel-delete').addEventListener('click', () => $('confirm-modal').classList.add('hidden'));
+        $('btn-confirm-delete').addEventListener('click', () => {
+          $('confirm-modal').classList.add('hidden');
+          deleteActiveNote();
+        });
+
+        // Confidence buttons
+        document.querySelectorAll('.conf-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!state.activeNote) return;
+            state.activeNote.confidence = btn.dataset.confidence;
+            state.isDirty = true;
+            renderWorkspace();
+          });
+        });
+
+        // Tabs
+        document.querySelectorAll('.ws-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            syncFormFieldsToActiveNote();
+            state.activeTab = btn.dataset.tab;
+            renderWorkspace();
+          });
+        });
+
+        // Dirty tracking on inputs
+        ['input-pattern', 'input-time', 'input-space', 'input-intuition', 'input-code', 'edit-meta-id', 'edit-meta-title', 'edit-meta-difficulty', 'edit-meta-tags'].forEach((id) => {
+          $(id).addEventListener('input', () => {
+            if (!state.activeNote) return;
+            state.isDirty = true;
+            $('ws-unsaved-dot').classList.remove('hidden');
+          });
+        });
+
+        // Add revision point
+        $('add-point-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!state.activeNote) return;
+          const input = $('point-text-input');
+          const text = input.value.trim();
+          if (!text) return;
+          const category = $('point-category').value;
+          state.activeNote.points = state.activeNote.points || [];
+          state.activeNote.points.push({
+            id: createId(),
+            category,
+            text,
+            pinned: false,
+          });
+          input.value = '';
+          state.isDirty = true;
+          $('ws-unsaved-dot').classList.remove('hidden');
+          renderPointsList();
+          input.focus();
+        });
+
+        // Point list actions (pin, edit, delete)
+        $('points-list').addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('[data-action]');
+          if (!actionBtn || !state.activeNote) return;
+          const card = actionBtn.closest('[data-point-id]');
+          if (!card) return;
+          const ptId = card.dataset.pointId;
+          const action = actionBtn.dataset.action;
+          const pt = (state.activeNote.points || []).find((p) => p.id === ptId);
+          if (!pt) return;
+
+          if (action === 'pin') {
+            pt.pinned = !pt.pinned;
+            state.isDirty = true;
+            $('ws-unsaved-dot').classList.remove('hidden');
+            renderPointsList();
+          } else if (action === 'delete') {
+            state.activeNote.points = state.activeNote.points.filter((p) => p.id !== ptId);
+            state.isDirty = true;
+            $('ws-unsaved-dot').classList.remove('hidden');
+            renderPointsList();
+          } else if (action === 'edit') {
+            const textEl = card.querySelector('.point-text');
+            if (!textEl || card.querySelector('.point-edit-input')) return;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = pt.text;
+            input.className = 'point-edit-input w-full px-2.5 py-1 text-sm rounded-lg border border-indigo-400 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+            textEl.replaceWith(input);
+            input.focus();
+            input.select();
+
+            const commitEdit = () => {
+              const updated = input.value.trim();
+              if (updated) {
+                pt.text = updated;
+                state.isDirty = true;
+                $('ws-unsaved-dot').classList.remove('hidden');
+              }
+              renderPointsList();
+            };
+
+            input.addEventListener('blur', commitEdit);
+            input.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); commitEdit(); }
+              if (ev.key === 'Escape') { renderPointsList(); }
+            });
+          }
+        });
+
+        // Revise Modal
+        $('btn-revise-mode').addEventListener('click', openReviseModal);
+        $('btn-close-revise').addEventListener('click', () => $('revise-modal').classList.add('hidden'));
+
+        // Backup Modal
+        $('btn-export-import').addEventListener('click', () => $('backup-modal').classList.remove('hidden'));
+        $('btn-close-backup').addEventListener('click', () => $('backup-modal').classList.add('hidden'));
+
+        $('btn-download-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.notes, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `leetnote-backup-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Exported notes backup JSON', 'success');
+        });
+
+        $('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(String(reader.result));
+              if (!Array.isArray(imported)) throw new Error('Invalid format');
+              let added = 0;
+              imported.forEach((item) => {
+                if (item && item.id && item.title) {
+                  const idx = state.notes.findIndex((n) => String(n.id) === String(item.id));
+                  if (idx >= 0) state.notes[idx] = item;
+                  else { state.notes.unshift(item); added++; }
+                }
+              });
+              saveNotesToStorage();
+              renderAll();
+              $('backup-modal').classList.add('hidden');
+              showToast(`Imported ${imported.length} note${imported.length === 1 ? '' : 's'} (${added} new)`, 'success');
+            } catch (err) {
+              showToast('Invalid JSON backup file', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Keyboard shortcut Ctrl/Cmd + S to save
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+            if (state.activeNote) {
+              e.preventDefault();
+              saveActiveNote();
+            }
+          }
+        });
+      }
+
+      // Initialize app
+      function init() {
+        initTheme();
+        state.notes = loadNotesFromStorage();
+        bindEvents();
+        if (state.notes.length > 0) {
+          openNote(state.notes[0], true);
+        } else {
+          renderAll();
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
